@@ -1,0 +1,2303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlickFind — Discover Beyond the Screen</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+    --bg:#08080c;
+    --panel:#111119;
+    --panel2:#191923;
+    --text:#f7f5ff;
+    --muted:#92909f;
+    --purple:#a78bfa;
+    --pink:#f472b6;
+    --border:rgba(255,255,255,.09);
+}
+
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'DM Sans',sans-serif;
+    overflow-x:hidden;
+}
+button,input,select { font:inherit; }
+button { cursor:pointer; }
+
+.navbar {
+    position:sticky;
+    top:0;
+    z-index:20;
+    min-height:76px;
+    padding:12px 6%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+    background:rgba(8,8,12,.9);
+    backdrop-filter:blur(22px);
+    border-bottom:1px solid var(--border);
+}
+
+.logo {
+    font-family:'Space Grotesk',sans-serif;
+    font-size:27px;
+    font-weight:800;
+    letter-spacing:-1.5px;
+    white-space:nowrap;
+}
+.logo span { color:var(--purple); }
+
+.nav-links {
+    display:flex;
+    gap:25px;
+    align-items:center;
+}
+.nav-links button {
+    background:none;
+    border:0;
+    color:#aaa8b7;
+    font-size:14px;
+    font-weight:700;
+}
+.nav-links button:hover,
+.nav-links button.active { color:white; }
+
+.ai-nav-btn {
+    border:1px solid rgba(196,181,253,.35);
+    background:linear-gradient(110deg,rgba(167,139,250,.2),rgba(244,114,182,.13));
+    color:#e9ddff;
+    padding:11px 17px;
+    border-radius:30px;
+    font-weight:800;
+    white-space:nowrap;
+}
+.ai-nav-btn:hover {
+    background:linear-gradient(110deg,#a78bfa,#e879b9);
+    color:#100c18;
+}
+
+.account-nav {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    white-space:nowrap;
+}
+.account-nav a {
+    text-decoration:none;
+    color:#ddd6fe;
+    font-size:13px;
+    font-weight:700;
+    padding:10px 14px;
+    border:1px solid var(--border);
+    border-radius:25px;
+    transition:.2s;
+}
+.account-nav a:hover {
+    background:rgba(167,139,250,.15);
+    border-color:var(--purple);
+    color:white;
+}
+.account-nav .signup-link {
+    background:linear-gradient(100deg,#a78bfa,#e879b9);
+    color:#100c18;
+    border:0;
+}
+.account-nav form { margin:0; }
+.account-nav form button {
+    background:none;
+    border:0;
+    color:#aaa8b7;
+    font-size:12px;
+    font-weight:700;
+    cursor:pointer;
+}
+.account-nav form button:hover { color:white; }
+
+.top-search {
+    padding:25px 6% 22px;
+    background:linear-gradient(180deg,#101019,#08080c);
+    border-bottom:1px solid var(--border);
+}
+.search-intro {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    margin-bottom:13px;
+}
+.search-intro h2 {
+    font-family:'Space Grotesk';
+    font-size:18px;
+    margin:0;
+}
+.search-intro span {
+    color:var(--muted);
+    font-size:12px;
+}
+.global-search-row {
+    display:flex;
+    gap:10px;
+}
+.global-search-row input {
+    flex:1;
+    min-width:0;
+    background:#191923;
+    border:1px solid var(--border);
+    border-radius:13px;
+    padding:16px 18px;
+    color:white;
+    outline:none;
+}
+.global-search-row input:focus { border-color:var(--purple); }
+.global-search-row select {
+    background:#191923;
+    border:1px solid var(--border);
+    border-radius:13px;
+    padding:0 13px;
+    color:white;
+    outline:none;
+}
+.global-search-row button {
+    border:0;
+    border-radius:13px;
+    padding:0 25px;
+    background:linear-gradient(100deg,#a78bfa,#e879b9);
+    color:#100c18;
+    font-weight:800;
+}
+#globalSearchMessage {
+    color:var(--muted);
+    font-size:12px;
+    margin-top:10px;
+}
+#globalSearchResults { margin-top:18px; }
+
+.hero {
+    min-height:560px;
+    position:relative;
+    display:flex;
+    align-items:center;
+    padding:65px 8%;
+    overflow:hidden;
+    isolation:isolate;
+    background:
+      radial-gradient(ellipse at 80% 30%,rgba(139,92,246,.23),transparent 42%),
+      radial-gradient(ellipse at 15% 90%,rgba(244,114,182,.13),transparent 35%),
+      linear-gradient(115deg,#11111a 0%,#09090e 70%);
+}
+.hero::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:-2;
+    background-image:var(--hero-image, none);
+    background-size:cover;
+    background-position:center 35%;
+    opacity:.55;
+    transform:scale(1.03);
+    transition:background-image .4s ease, opacity .4s ease;
+}
+.hero::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    background:
+        linear-gradient(90deg,
+            rgba(8,8,12,.98) 0%,
+            rgba(8,8,12,.91) 36%,
+            rgba(8,8,12,.55) 68%,
+            rgba(8,8,12,.45) 100%),
+        linear-gradient(0deg,rgba(8,8,12,.85),transparent 55%);
+}
+.hero-content {
+    position:relative;
+    z-index:2;
+    max-width:660px;
+    width:62%;
+}
+.eyebrow {
+    color:var(--purple);
+    text-transform:uppercase;
+    letter-spacing:4px;
+    font-size:11px;
+    font-weight:800;
+}
+.hero h1 {
+    font-family:'Space Grotesk',sans-serif;
+    font-size:clamp(45px,6vw,76px);
+    line-height:1.02;
+    letter-spacing:-4px;
+    margin:22px 0;
+    overflow-wrap:anywhere;
+}
+.hero h1 span {
+    background:linear-gradient(100deg,#c4b5fd,#f9a8d4,#ff9a70);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+}
+.hero p {
+    color:#c0bdca;
+    font-size:15px;
+    line-height:1.8;
+    max-width:510px;
+}
+.hero-meta {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:13px;
+    color:#e5e1ed;
+    font-size:13px;
+    font-weight:700;
+    margin:18px 0 5px;
+}
+.hero-meta span {
+    display:flex;
+    align-items:center;
+    gap:5px;
+}
+.hero-meta .hero-rating { color:#fbbf24; }
+.hero-actions {
+    display:flex;
+    gap:13px;
+    margin-top:27px;
+    flex-wrap:wrap;
+}
+.primary-btn,.secondary-btn {
+    border:0;
+    border-radius:30px;
+    padding:14px 23px;
+    font-weight:800;
+    transition:.25s;
+}
+.primary-btn {
+    background:linear-gradient(100deg,#a78bfa,#e879b9);
+    color:#100c18;
+}
+.secondary-btn {
+    color:white;
+    background:rgba(255,255,255,.08);
+    border:1px solid var(--border);
+}
+.primary-btn:hover,.secondary-btn:hover { transform:translateY(-3px); }
+.hero-art {
+    position:absolute;
+    z-index:2;
+    right:10%;
+    top:50%;
+    transform:translateY(-50%) rotate(3deg);
+    width:245px;
+    height:365px;
+    border-radius:17px;
+    overflow:hidden;
+    background:linear-gradient(145deg,#30244b,#17121e);
+    border:1px solid rgba(255,255,255,.22);
+    box-shadow:0 25px 90px rgba(0,0,0,.65),0 0 60px rgba(139,92,246,.2);
+    transition:transform .35s ease;
+}
+.hero-art:hover {
+    transform:translateY(-50%) rotate(0deg) scale(1.035);
+}
+.hero-art img {
+    width:100%;
+    height:100%;
+    display:block;
+    object-fit:cover;
+}
+.hero-art-placeholder {
+    width:100%;
+    height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:25px;
+    color:#e9d5ff;
+    font-family:'Space Grotesk';
+    font-weight:800;
+    font-size:24px;
+}
+.hero-feature-label {
+    position:absolute;
+    right:10%;
+    bottom:34px;
+    color:rgba(255,255,255,.6);
+    font-size:10px;
+    letter-spacing:3px;
+    font-weight:800;
+}
+
+.main-content { padding:35px 6% 80px; }
+.page-tabs {
+    display:flex;
+    gap:10px;
+    padding:6px;
+    background:#111119;
+    border:1px solid var(--border);
+    width:fit-content;
+    border-radius:40px;
+    margin:0 auto 45px;
+}
+.page-tabs button {
+    padding:12px 25px;
+    border-radius:30px;
+    border:0;
+    color:#aaa8b7;
+    background:transparent;
+    font-weight:800;
+}
+.page-tabs button.active {
+    background:linear-gradient(100deg,#a78bfa,#e879b9);
+    color:#100c18;
+}
+.panel { display:none; }
+.panel.active { display:block; }
+.section { margin:0 0 48px; }
+.section-heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:end;
+    margin-bottom:20px;
+    gap:15px;
+}
+.section-heading h2 {
+    font-family:'Space Grotesk';
+    font-size:25px;
+    margin:0;
+}
+.section-heading p {
+    color:var(--muted);
+    font-size:12px;
+    margin:6px 0 0;
+}
+.section-tag {
+    color:var(--purple);
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:2px;
+    text-transform:uppercase;
+}
+.movie-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+    gap:22px;
+}
+.movie-card {
+    position:relative;
+    min-width:0;
+    cursor:pointer;
+    transition:transform .25s;
+}
+.movie-card:hover { transform:translateY(-7px); }
+.poster-wrap {
+    position:relative;
+    overflow:hidden;
+    border-radius:13px;
+    aspect-ratio:2/3;
+    background:var(--panel2);
+    border:1px solid var(--border);
+}
+.poster-wrap img {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    transition:transform .45s;
+}
+.movie-card:hover .poster-wrap img { transform:scale(1.07); }
+.poster-overlay {
+    position:absolute;
+    inset:0;
+    background:linear-gradient(transparent 45%,rgba(0,0,0,.88));
+    opacity:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    transition:.25s;
+}
+.movie-card:hover .poster-overlay { opacity:1; }
+.view-details {
+    border-radius:30px;
+    padding:10px 15px;
+    background:rgba(255,255,255,.92);
+    color:#111;
+    font-weight:800;
+    font-size:11px;
+}
+.rating-pill {
+    position:absolute;
+    top:10px;
+    left:10px;
+    background:rgba(0,0,0,.78);
+    padding:6px 9px;
+    border-radius:20px;
+    font-size:11px;
+    font-weight:800;
+}
+.movie-info { padding:11px 2px; }
+.movie-info h3 {
+    font-size:14px;
+    margin:0 0 6px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+.movie-info p { color:var(--muted); font-size:11px; margin:0; }
+.card-actions { display:flex; gap:6px; margin-top:9px; }
+.card-actions button {
+    flex:1;
+    background:#171720;
+    border:1px solid var(--border);
+    color:#bbb8c8;
+    border-radius:7px;
+    padding:7px 4px;
+    font-size:10px;
+    font-weight:700;
+}
+.card-actions button:hover { background:#292238; color:white; }
+.message { color:var(--muted); font-size:13px; margin:12px 0; }
+.empty-state { color:var(--muted); font-size:13px; padding:22px 0; }
+footer {
+    padding:35px 6%;
+    border-top:1px solid var(--border);
+    color:var(--muted);
+    font-size:12px;
+    text-align:center;
+}
+
+/* AI POPUP */
+.ai-modal {
+    position:fixed;
+    inset:0;
+    z-index:200;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+    background:rgba(0,0,0,.82);
+    backdrop-filter:blur(15px);
+}
+.ai-modal.open { display:flex; }
+.ai-modal-content {
+    width:min(750px,100%);
+    max-height:90vh;
+    overflow-y:auto;
+    position:relative;
+    padding:35px;
+    border-radius:22px;
+    background:
+        radial-gradient(circle at 90% 0%,rgba(167,139,250,.2),transparent 35%),
+        #111119;
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 30px 100px #000;
+    animation:modalIn .25s ease;
+}
+.ai-modal-close {
+    position:absolute;
+    top:15px;
+    right:15px;
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    background:rgba(255,255,255,.08);
+    border:1px solid var(--border);
+    color:white;
+    font-size:22px;
+}
+.ai-modal-content h2 {
+    font-family:'Space Grotesk';
+    font-size:30px;
+    margin:12px 0 8px;
+}
+.ai-modal-content h3 {
+    font-family:'Space Grotesk';
+    margin:20px 0 8px;
+}
+.ai-modal-description {
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.7;
+    margin-bottom:25px;
+}
+.ai-modal-tabs {
+    display:flex;
+    gap:10px;
+    margin-bottom:22px;
+}
+.ai-modal-tabs button {
+    flex:1;
+    padding:12px;
+    border-radius:12px;
+    border:1px solid var(--border);
+    background:#191923;
+    color:#aaa8b7;
+    font-weight:800;
+}
+.ai-modal-tabs button.active {
+    background:linear-gradient(100deg,#a78bfa,#e879b9);
+    color:#100c18;
+}
+.ai-modal-panel { display:none; }
+.ai-modal-panel.active { display:block; }
+.recommend-input {
+    background:#14141d;
+    color:white;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:15px 17px;
+    outline:none;
+    width:100%;
+}
+.recommend-input:focus { border-color:var(--purple); }
+.ai-row { display:flex; gap:10px; margin-top:15px; }
+.ai-row button {
+    white-space:nowrap;
+    border:0;
+    border-radius:11px;
+    padding:0 20px;
+    font-weight:800;
+    color:#130d1b;
+    background:linear-gradient(100deg,#c4b5fd,#f9a8d4);
+}
+.genre-list { display:flex; flex-wrap:wrap; gap:9px; margin:15px 0; }
+.genre-chip {
+    border:1px solid var(--border);
+    background:#171720;
+    color:#bdb9ca;
+    padding:8px 12px;
+    border-radius:30px;
+    font-size:11px;
+}
+.genre-chip:has(input:checked) {
+    background:rgba(167,139,250,.2);
+    color:white;
+    border-color:var(--purple);
+}
+.genre-chip input { accent-color:var(--purple); }
+
+/* DETAILS MODAL */
+.modal {
+    position:fixed;
+    inset:0;
+    z-index:100;
+    background:rgba(0,0,0,.84);
+    backdrop-filter:blur(14px);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+.modal.open { display:flex; }
+.modal-content {
+    width:min(1050px,100%);
+    max-height:92vh;
+    overflow-y:auto;
+    background:#111119;
+    border:1px solid rgba(255,255,255,.14);
+    border-radius:20px;
+    position:relative;
+    box-shadow:0 30px 120px #000;
+    animation:modalIn .3s ease;
+}
+@keyframes modalIn {
+    from { opacity:0; transform:translateY(20px) scale(.98); }
+    to { opacity:1; transform:translateY(0) scale(1); }
+}
+.close-modal {
+    position:absolute;
+    z-index:5;
+    top:16px;
+    right:16px;
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    border:1px solid rgba(255,255,255,.25);
+    background:rgba(0,0,0,.65);
+    color:white;
+    font-size:22px;
+}
+.detail-backdrop {
+    height:350px;
+    position:relative;
+    background:linear-gradient(0deg,#111119,transparent 75%),#252332;
+    background-size:cover;
+    background-position:center;
+}
+.detail-top {
+    position:relative;
+    z-index:2;
+    display:flex;
+    gap:25px;
+    align-items:end;
+    padding:0 35px;
+    margin-top:-135px;
+}
+.detail-poster {
+    width:175px;
+    flex-shrink:0;
+    border-radius:12px;
+    border:1px solid rgba(255,255,255,.2);
+}
+.detail-title-area { padding-bottom:12px; }
+.detail-title-area h2 {
+    font-family:'Space Grotesk';
+    font-size:clamp(28px,5vw,44px);
+    margin:0 0 10px;
+}
+.detail-meta {
+    color:#b7b3c5;
+    font-size:12px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:13px;
+}
+.detail-body { padding:30px 35px 40px; }
+.detail-description {
+    color:#c3c0cd;
+    line-height:1.8;
+    font-size:14px;
+    max-width:800px;
+}
+.detail-actions { display:flex; gap:10px; flex-wrap:wrap; margin:20px 0 28px; }
+.detail-actions button {
+    border:0;
+    border-radius:30px;
+    padding:12px 18px;
+    font-weight:800;
+    font-size:12px;
+}
+.watchlist-btn { background:var(--purple); color:#100c18; }
+.watched-btn { background:#272431; color:white; border:1px solid var(--border)!important; }
+.detail-section { margin-top:30px; }
+.detail-section h3 { font-family:'Space Grotesk'; font-size:18px; margin-bottom:14px; }
+.cast-list { display:flex; gap:12px; overflow-x:auto; padding-bottom:10px; }
+.cast-person { min-width:105px; max-width:105px; }
+.cast-person img {
+    width:105px;
+    height:135px;
+    object-fit:cover;
+    border-radius:10px;
+    background:var(--panel2);
+}
+.cast-person strong { display:block; font-size:11px; margin-top:7px; }
+.cast-person span { display:block; color:var(--muted); font-size:10px; margin-top:3px; }
+.provider-group { margin-bottom:20px; }
+.provider-group h4 {
+    color:var(--muted);
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+}
+.provider-list { display:flex; flex-wrap:wrap; gap:12px; }
+.provider {
+    background:#1b1b27;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:10px;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    font-size:12px;
+}
+.provider img { width:32px; height:32px; border-radius:7px; }
+.provider-link { display:inline-block; margin-top:12px; color:var(--purple); font-size:12px; }
+.trailer-frame { width:100%; aspect-ratio:16/9; border:0; border-radius:12px; background:#000; }
+.loading { padding:50px; text-align:center; color:var(--purple); }
+
+@media(max-width:1000px) {
+    .navbar { flex-wrap:wrap; }
+}
+@media(max-width:800px) {
+    .hero { min-height:540px; }
+    .hero-content { width:75%; }
+    .hero-art {
+        right:-65px;
+        opacity:.38;
+        width:210px;
+        height:315px;
+    }
+    .hero h1 { letter-spacing:-3px; }
+    .nav-links { display:none; }
+    .navbar { padding:12px 5%; }
+    .detail-top { padding:0 20px; gap:15px; }
+    .detail-poster { width:115px; }
+    .detail-title-area h2 { font-size:25px; }
+    .detail-body { padding:25px 20px; }
+    .detail-backdrop { height:260px; }
+    .movie-grid { grid-template-columns:repeat(auto-fill,minmax(125px,1fr)); gap:13px; }
+}
+@media(max-width:560px) {
+    .navbar { flex-wrap:wrap; }
+    .logo { font-size:23px; }
+    .ai-nav-btn { padding:9px 12px; font-size:12px; }
+    .account-nav { gap:6px; }
+    .account-nav a { padding:8px 10px; font-size:11px; }
+    .top-search { padding:20px 5%; }
+    .global-search-row { flex-wrap:wrap; }
+    .global-search-row input { flex-basis:100%; }
+    .global-search-row select { flex:1; min-height:45px; }
+    .global-search-row button { min-height:45px; }
+    .hero {
+        min-height:590px;
+        padding:45px 6%;
+        align-items:flex-start;
+    }
+    .hero-content { width:100%; }
+    .hero h1 { font-size:46px; letter-spacing:-2px; }
+    .hero p { font-size:14px; max-width:95%; }
+    .hero-art {
+        width:115px;
+        height:170px;
+        right:7%;
+        bottom:22px;
+        top:auto;
+        transform:none;
+        opacity:.75;
+    }
+    .hero-art:hover { transform:scale(1.03); }
+    .hero-feature-label { right:auto; left:6%; bottom:85px; }
+    .hero-meta { font-size:11px; gap:9px; }
+    .main-content { padding:25px 5% 60px; }
+    .page-tabs button { padding:10px 16px; }
+    .detail-top { align-items:end; }
+    .detail-poster { width:90px; }
+    .detail-title-area h2 { font-size:20px; }
+    .detail-meta { gap:7px; font-size:10px; }
+    .ai-modal-content { padding:25px 18px; }
+    .ai-modal-content h2 { font-size:25px; }
+    .ai-row { flex-direction:column; }
+    .ai-row button { padding:13px; }
+}
+
+/* ---- FlickFind Ask-AI additions ---- */
+.ai-modal-tabs button { font-size:13px; }
+.ask-row { display:flex; gap:10px; margin-top:15px; }
+.ask-row select {
+    background:#14141d; color:white; border:1px solid var(--border);
+    border-radius:12px; padding:0 12px; outline:none;
+}
+.ask-examples { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px; }
+.ask-examples button {
+    background:#191923; color:#c9c7d6; border:1px solid var(--border);
+    border-radius:999px; padding:7px 13px; font-size:12px; cursor:pointer;
+}
+.ask-examples button:hover { border-color:var(--purple); color:white; }
+.ask-summary {
+    margin:14px 0; padding:13px 15px; border-radius:12px; font-size:14px;
+    line-height:1.6; background:rgba(167,139,250,.1);
+    border:1px solid rgba(167,139,250,.25);
+}
+.ai-reason { margin:6px 0 0; font-size:12px; line-height:1.5; color:#c4b5fd; }
+.match-pill {
+    position:absolute; left:8px; top:8px; padding:4px 8px; border-radius:999px;
+    font-size:11px; font-weight:800; color:#100c18;
+    background:linear-gradient(100deg,#a78bfa,#e879b9);
+}
+@media (max-width:600px) { .ask-row { flex-direction:column; } .ask-row select { padding:12px; } }
+</style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="{% url 'home' %}" class="logo" style="text-decoration:none;color:inherit">Flick<span>Find.</span></a>
+
+    <nav class="nav-links">
+        <button class="active" onclick="switchTab('movies')">Movies</button>
+        <button onclick="switchTab('tv')">TV Shows</button>
+        <button onclick="document.getElementById('myLists').scrollIntoView({behavior:'smooth'})">My Library</button>
+    </nav>
+
+    <button class="ai-nav-btn" onclick="openAIPopup()">✦ FlickFind AI</button>
+
+    <div class="account-nav">
+        {% if user.is_authenticated %}
+            <a href="{% url 'account' %}">My Account</a>
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit">Log Out</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}">Log In</a>
+            <a href="{% url 'signup' %}" class="signup-link">Sign Up</a>
+        {% endif %}
+    </div>
+</header>
+
+<section class="top-search">
+    <div class="search-intro">
+        <h2>Find something to watch</h2>
+        <span>Movies · TV Shows · Discover</span>
+    </div>
+
+    <div class="global-search-row">
+        <input id="globalSearch"
+               placeholder="Search for a movie or TV show..."
+               onkeydown="if(event.key==='Enter') globalSearchNow()">
+
+        <select id="globalSearchType">
+            <option value="all">Movies + TV Shows</option>
+            <option value="movie">Movies only</option>
+            <option value="tv">TV Shows only</option>
+        </select>
+
+        <button onclick="globalSearchNow()">Search ↗</button>
+    </div>
+
+    <div id="globalSearchMessage"></div>
+    <div class="movie-grid" id="globalSearchResults"></div>
+</section>
+
+<section class="hero" id="featuredHero">
+    <div class="hero-content">
+        <div class="eyebrow" id="heroEyebrow">✦ TONIGHT'S FEATURE</div>
+
+        <h1><span id="heroTitle">Find your next obsession.</span></h1>
+
+        <div class="hero-meta" id="heroMeta">
+            <span>Discover something extraordinary</span>
+        </div>
+
+        <p id="heroOverview">
+            Discover extraordinary movies and unforgettable series.
+            Explore stories, find your favourites and see where to watch them.
+        </p>
+
+        <div class="hero-actions">
+            <button class="primary-btn" onclick="openFeaturedDetails()">More Details ↗</button>
+            <button class="secondary-btn" onclick="discoverAnotherFeature()">↻ Discover Another</button>
+            <button class="secondary-btn"
+                    onclick="document.getElementById('discovery').scrollIntoView({behavior:'smooth'})">
+                Explore Titles ↓
+            </button>
+        </div>
+    </div>
+
+    <div class="hero-art">
+        <img id="heroPoster" src="" alt="Featured movie poster" style="display:none">
+        <div class="hero-art-placeholder" id="heroPosterPlaceholder">FLICKFIND</div>
+    </div>
+
+    <div class="hero-feature-label">FEATURED ON FLICKFIND</div>
+</section>
+
+<main class="main-content" id="discovery">
+
+    <div class="page-tabs">
+        <button id="moviesTab" class="active" onclick="switchTab('movies')">🎬 Movies</button>
+        <button id="tvTab" onclick="switchTab('tv')">📺 TV Shows</button>
+    </div>
+
+    <section class="panel active" id="moviesPanel">
+        <div class="section">
+            <div class="section-heading">
+                <div>
+                    <div class="section-tag">Discover</div>
+                    <h2>Popular Movies</h2>
+                    <p>Stories everyone's talking about.</p>
+                </div>
+            </div>
+
+            <div class="movie-grid" id="popularMovies">
+                {% for movie in movies %}
+                <article class="movie-card"
+                    data-movie-id="{{ movie.id }}"
+                    data-media-type="movie"
+                    data-movie="{{ movie|escapejs }}"
+                    onclick="openDetails({{ movie.id }},'movie')">
+                    <div class="poster-wrap">
+                        {% if movie.poster_path %}
+                        <img loading="lazy"
+                             src="https://image.tmdb.org/t/p/w500{{ movie.poster_path }}"
+                             alt="{{ movie.title }}">
+                        {% endif %}
+                        <div class="rating-pill">★ {{ movie.vote_average|floatformat:1 }}</div>
+                        <div class="poster-overlay"><span class="view-details">VIEW DETAILS ↗</span></div>
+                    </div>
+                    <div class="movie-info">
+                        <h3>{{ movie.title }}</h3>
+                        <p>{{ movie.release_date|slice:":4" }}</p>
+                    </div>
+                    <div class="card-actions">
+                        <button onclick="event.stopPropagation();addToWishlist(this.closest('.movie-card'))">+ Wishlist</button>
+                        <button onclick="event.stopPropagation();markAsWatched(this.closest('.movie-card'))">✓ Watched</button>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+
+            <button class="secondary-btn" id="loadMoreButton"
+                    style="margin-top:22px" onclick="loadMoreMovies()">
+                Load more movies
+            </button>
+        </div>
+    </section>
+
+    <section class="panel" id="tvPanel">
+        <div class="section">
+            <div class="section-heading">
+                <div>
+                    <div class="section-tag">Binge worthy</div>
+                    <h2>Popular TV Shows</h2>
+                    <p>Your next favourite series starts here.</p>
+                </div>
+            </div>
+
+            <div class="movie-grid" id="popularTVShows">
+                {% for show in shows %}
+                <article class="movie-card"
+                    data-movie-id="{{ show.id }}"
+                    data-media-type="tv"
+                    data-movie="{{ show|escapejs }}"
+                    onclick="openDetails({{ show.id }},'tv')">
+                    <div class="poster-wrap">
+                        {% if show.poster_path %}
+                        <img loading="lazy"
+                             src="https://image.tmdb.org/t/p/w500{{ show.poster_path }}"
+                             alt="{{ show.name }}">
+                        {% endif %}
+                        <div class="rating-pill">★ {{ show.vote_average|floatformat:1 }}</div>
+                        <div class="poster-overlay"><span class="view-details">VIEW DETAILS ↗</span></div>
+                    </div>
+                    <div class="movie-info">
+                        <h3>{{ show.name }}</h3>
+                        <p>{{ show.first_air_date|slice:":4" }}</p>
+                    </div>
+                    <div class="card-actions">
+                        <button onclick="event.stopPropagation();addToWishlist(this.closest('.movie-card'))">+ Wishlist</button>
+                        <button onclick="event.stopPropagation();markAsWatched(this.closest('.movie-card'))">✓ Watched</button>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="myLists">
+        <div class="section-heading">
+            <div>
+                <div class="section-tag">Your collection</div>
+                <h2>My Library</h2>
+                <p>Your saved titles, all in one place.</p>
+            </div>
+        </div>
+
+        <h3>♡ Wishlist</h3>
+        <div class="movie-grid" id="movieWishlist"></div>
+        <div class="movie-grid" id="tvWishlist"></div>
+
+        <h3 style="margin-top:35px">✓ Watched</h3>
+        <div class="movie-grid" id="movieWatched"></div>
+        <div class="movie-grid" id="tvWatched"></div>
+    </section>
+
+</main>
+
+<footer>
+    FLICKFIND © 2026 · DISCOVER BEYOND THE SCREEN<br>
+    <span style="opacity:.7">This product uses the TMDB API but is not endorsed or certified by TMDB.
+    Streaming availability data provided by JustWatch.</span>
+</footer>
+
+<div class="ai-modal" id="aiModal" onclick="if(event.target===this)closeAIPopup()">
+    <div class="ai-modal-content">
+        <button class="ai-modal-close" onclick="closeAIPopup()">×</button>
+
+        <div class="section-tag">✦ YOUR PERSONAL ENTERTAINMENT ASSISTANT</div>
+        <h2>Meet FlickFind AI.</h2>
+
+        <p class="ai-modal-description">
+            Tell us what you enjoy watching. We'll help you discover
+            movies and shows worth adding to your list.
+        </p>
+
+        <div class="ai-modal-tabs">
+            <button id="aiMovieTab" class="active" onclick="switchAIMode('movie')">🎬 Movies</button>
+            <button id="aiTVTab" onclick="switchAIMode('tv')">📺 TV Shows</button>
+            <button id="aiAskTab" onclick="switchAIMode('ask')">✦ Ask AI</button>
+        </div>
+
+        <div class="ai-modal-panel active" id="aiMoviePanel">
+            <div class="section-tag">MOVIE DISCOVERY</div>
+            <h3>What's a movie you love?</h3>
+            <p class="ai-modal-description">We'll find movies with a similar feel.</p>
+
+            <div class="ai-row">
+                <input class="recommend-input" id="favouriteMovie"
+                       placeholder="e.g. Interstellar, Inception, The Dark Knight">
+                <button id="recommendButton" onclick="getRecommendations()">Discover ✦</button>
+            </div>
+
+            <div class="genre-list">
+                {% for genre_id, genre_name in movie_genres.items %}
+                <label class="genre-chip">
+                    <input type="checkbox" name="movieGenres" value="{{ genre_id }}"> {{ genre_name }}
+                </label>
+                {% endfor %}
+            </div>
+
+            <div class="message" id="recommendationMessage"></div>
+            <div class="movie-grid" id="recommendationResults"></div>
+        </div>
+
+        <div class="ai-modal-panel" id="aiTVPanel">
+            <div class="section-tag">SERIES DISCOVERY</div>
+            <h3>What's a TV show you love?</h3>
+            <p class="ai-modal-description">Find your next series to binge-watch.</p>
+
+            <div class="ai-row">
+                <input class="recommend-input" id="favouriteTVShow"
+                       placeholder="e.g. Breaking Bad, Dark, Stranger Things">
+                <button id="tvRecommendButton" onclick="getTVRecommendations()">Discover ✦</button>
+            </div>
+
+            <div class="genre-list">
+                {% for genre_id, genre_name in tv_genres.items %}
+                <label class="genre-chip">
+                    <input type="checkbox" name="tvGenres" value="{{ genre_id }}"> {{ genre_name }}
+                </label>
+                {% endfor %}
+            </div>
+
+            <div class="message" id="tvRecommendationMessage"></div>
+            <div class="movie-grid" id="tvRecommendationResults"></div>
+        </div>
+
+        <div class="ai-modal-panel" id="aiAskPanel">
+            <div class="section-tag">ASK ANYTHING</div>
+            <h3>Describe what you feel like watching.</h3>
+            <p class="ai-modal-description">
+                Plain English works: a mood, a plot, a language, a show you liked.
+                Your Watched and Wishlist lists make the picks more personal.
+            </p>
+
+            <div class="ask-row">
+                <input class="recommend-input" id="askInput" maxlength="300"
+                       placeholder="e.g. a mind-bending thriller like Dark, but shorter"
+                       onkeydown="if(event.key==='Enter')askAgent()">
+                <select id="askMedia" aria-label="Movies or TV">
+                    <option value="any">Movies + TV</option>
+                    <option value="movie">Movies</option>
+                    <option value="tv">TV Shows</option>
+                </select>
+                <button id="askButton" onclick="askAgent()" style="border:0;border-radius:11px;padding:0 20px;font-weight:800;color:#130d1b;background:linear-gradient(100deg,#c4b5fd,#f9a8d4);white-space:nowrap">Ask ✦</button>
+            </div>
+
+            <div class="ask-examples">
+                <button onclick="useAskExample(this)">Feel-good Hindi comedy movies</button>
+                <button onclick="useAskExample(this)">Dark crime series with a twist ending</button>
+                <button onclick="useAskExample(this)">Sci-fi about time travel from the 2010s</button>
+                <button onclick="useAskExample(this)">Something cozy to watch with family</button>
+            </div>
+
+            <div class="message" id="askMessage"></div>
+            <div id="askSummary"></div>
+            <div class="movie-grid" id="askResults"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="detailsModal" onclick="if(event.target===this)closeDetails()">
+    <div class="modal-content">
+        <button class="close-modal" onclick="closeDetails()">×</button>
+        <div id="detailsContent">
+            <div class="loading">Loading details...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+const IMAGE_BASE = "https://image.tmdb.org/t/p/";
+const IS_AUTHENTICATED = {{ user.is_authenticated|yesno:"true,false" }};
+const SAVED_API_URL = "{% url 'saved_titles_api' %}";
+
+let currentDetail = null;
+let currentDetailType = "movie";
+let currentPage = 1;
+let featuredMovies = [];
+let featuredMovieIndex = 0;
+let currentFeaturedMovie = null;
+
+/* HTML SAFETY */
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    })[char]);
+}
+
+/* CARD DATA — FIXED */
+
+function getCardData(card) {
+    if (!card) return null;
+
+    // Dynamically generated cards contain valid JSON.
+    try {
+        const parsed = JSON.parse(card.dataset.movie || "{}");
+
+        if (parsed && parsed.id) {
+            return parsed;
+        }
+    } catch (error) {
+        // Fall back to reading the Django-rendered HTML card.
+    }
+
+    const type = card.dataset.mediaType || "movie";
+
+    const titleElement = card.querySelector(".movie-info h3");
+    const dateElement = card.querySelector(".movie-info p");
+    const posterElement = card.querySelector(".poster-wrap img");
+    const ratingElement = card.querySelector(".rating-pill");
+
+    const id = Number(card.dataset.movieId);
+
+    if (!id) return null;
+
+    let posterPath = "";
+
+    if (posterElement && posterElement.src) {
+        const match = posterElement.src.match(
+            /\/t\/p\/(?:w\d+|original)(\/.*)$/
+        );
+
+        if (match) {
+            posterPath = match[1];
+        }
+    }
+
+    const title = titleElement
+        ? titleElement.textContent.trim()
+        : "Untitled";
+
+    const date = dateElement
+        ? dateElement.textContent.trim()
+        : "";
+
+    const ratingText = ratingElement
+        ? ratingElement.textContent.replace(/[^\d.]/g, "")
+        : "0";
+
+    const item = {
+        id: id,
+        poster_path: posterPath,
+        vote_average: Number(ratingText) || 0,
+        overview: ""
+    };
+
+    if (type === "tv") {
+        item.name = title;
+        item.first_air_date = date;
+    } else {
+        item.title = title;
+        item.release_date = date;
+    }
+
+    return item;
+}
+
+/* FEATURED HERO */
+
+function initialiseFeaturedMovies() {
+    const cards = Array.from(
+        document.querySelectorAll("#popularMovies .movie-card")
+    );
+
+    featuredMovies = cards
+        .map(card => getCardData(card))
+        .filter(movie => movie && movie.id);
+
+    if (featuredMovies.length) {
+        featuredMovieIndex = Math.floor(
+            Math.random() * featuredMovies.length
+        );
+
+        showFeaturedMovie(featuredMovieIndex);
+    } else {
+        document.getElementById("heroEyebrow").textContent =
+            "YOUR ENTERTAINMENT UNIVERSE";
+
+        document.getElementById("heroTitle").textContent =
+            "Find your next obsession.";
+
+        document.getElementById("heroOverview").textContent =
+            "Discover extraordinary movies and unforgettable series. Explore stories, find your favourites and see where to watch them.";
+
+        document.getElementById("heroMeta").innerHTML =
+            "<span>✦ Discover movies worth watching</span>";
+    }
+}
+
+function showFeaturedMovie(index) {
+    if (!featuredMovies.length) return;
+
+    featuredMovieIndex = index;
+    currentFeaturedMovie = featuredMovies[index];
+
+    const movie = currentFeaturedMovie;
+    const title = movie.title || movie.name || "Featured Movie";
+    const date = movie.release_date || movie.first_air_date || "";
+    const year = date ? date.slice(0, 4) : "Year unavailable";
+    const rating = Number(movie.vote_average || 0).toFixed(1);
+
+    const backdrop = movie.backdrop_path
+        ? IMAGE_BASE + "w1280" + movie.backdrop_path
+        : "";
+
+    const poster = movie.poster_path
+        ? IMAGE_BASE + "w500" + movie.poster_path
+        : "";
+
+    document.getElementById("heroEyebrow").textContent =
+        "✦ TONIGHT'S FEATURE";
+
+    document.getElementById("heroTitle").textContent = title;
+
+    document.getElementById("heroOverview").textContent =
+        movie.overview ||
+        "Discover this title on FlickFind. Open its details to explore more.";
+
+    document.getElementById("heroMeta").innerHTML = `
+        <span class="hero-rating">★ ${rating}/10</span>
+        <span>● ${escapeHTML(year)}</span>
+        <span>● FEATURED MOVIE</span>
+    `;
+
+    document.getElementById("featuredHero").style.setProperty(
+        "--hero-image",
+        backdrop ? `url("${backdrop}")` : "none"
+    );
+
+    const posterImage = document.getElementById("heroPoster");
+    const posterPlaceholder =
+        document.getElementById("heroPosterPlaceholder");
+
+    if (poster) {
+        posterImage.src = poster;
+        posterImage.style.display = "block";
+        posterPlaceholder.style.display = "none";
+    } else {
+        posterImage.style.display = "none";
+        posterPlaceholder.style.display = "flex";
+        posterPlaceholder.textContent = title;
+    }
+}
+
+function discoverAnotherFeature() {
+    if (!featuredMovies.length) {
+        initialiseFeaturedMovies();
+        return;
+    }
+
+    if (featuredMovies.length === 1) {
+        showFeaturedMovie(0);
+        return;
+    }
+
+    let nextIndex = featuredMovieIndex;
+
+    while (nextIndex === featuredMovieIndex) {
+        nextIndex = Math.floor(
+            Math.random() * featuredMovies.length
+        );
+    }
+
+    showFeaturedMovie(nextIndex);
+}
+
+function openFeaturedDetails() {
+    if (!currentFeaturedMovie) {
+        document.getElementById("discovery").scrollIntoView({
+            behavior:"smooth"
+        });
+        return;
+    }
+
+    openDetails(currentFeaturedMovie.id, "movie");
+}
+
+/* AI POPUP */
+
+function openAIPopup() {
+    document.getElementById("aiModal").classList.add("open");
+    document.body.style.overflow = "hidden";
+}
+
+function closeAIPopup() {
+    document.getElementById("aiModal").classList.remove("open");
+
+    if (!document.getElementById("detailsModal").classList.contains("open")) {
+        document.body.style.overflow = "";
+    }
+}
+
+function switchAIMode(type) {
+    const panels = {movie: "aiMoviePanel", tv: "aiTVPanel", ask: "aiAskPanel"};
+    const tabs = {movie: "aiMovieTab", tv: "aiTVTab", ask: "aiAskTab"};
+
+    Object.keys(panels).forEach(key => {
+        document.getElementById(panels[key]).classList.toggle("active", key === type);
+        document.getElementById(tabs[key]).classList.toggle("active", key === type);
+    });
+}
+
+/* NAVIGATION */
+
+function switchTab(type) {
+    const movies = type === "movies";
+
+    document.getElementById("moviesPanel").classList.toggle(
+        "active", movies
+    );
+
+    document.getElementById("tvPanel").classList.toggle(
+        "active", !movies
+    );
+
+    document.getElementById("moviesTab").classList.toggle(
+        "active", movies
+    );
+
+    document.getElementById("tvTab").classList.toggle(
+        "active", !movies
+    );
+
+    document.querySelectorAll(".nav-links button").forEach(
+        (button, index) => {
+            button.classList.toggle(
+                "active",
+                index === (movies ? 0 : 1)
+            );
+        }
+    );
+}
+
+function goToAI() {
+    openAIPopup();
+}
+
+/* SAVED LIBRARY */
+
+function getSavedMovies(key) {
+    try {
+        return JSON.parse(localStorage.getItem(key) || "[]");
+    } catch {
+        return [];
+    }
+}
+
+function saveMovies(key, items) {
+    localStorage.setItem(key, JSON.stringify(items));
+}
+
+function getListName(type, list) {
+    return `flickfind_${type}_${list}`;
+}
+
+function getCookie(name) {
+    const cookies = document.cookie
+        ? document.cookie.split(";")
+        : [];
+
+    for (let cookie of cookies) {
+        cookie = cookie.trim();
+
+        if (cookie.startsWith(name + "=")) {
+            return decodeURIComponent(
+                cookie.substring(name.length + 1)
+            );
+        }
+    }
+
+    return "";
+}
+
+function convertToAPIItem(item, type, list) {
+    return {
+        tmdb_id: Number(item.id),
+        media_type: type,
+        list_type: list,
+        title: item.title || item.name || "Untitled",
+        poster_path: item.poster_path || "",
+        release_date: item.release_date || item.first_air_date || "",
+        vote_average: Number(item.vote_average || 0)
+    };
+}
+
+async function sendSavedTitleToAccount(item, type, list) {
+    if (!IS_AUTHENTICATED || !item || !item.id) return;
+
+    try {
+        const response = await fetch(SAVED_API_URL, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCookie("csrftoken")
+            },
+            body: JSON.stringify({
+                items: [convertToAPIItem(item, type, list)]
+            })
+        });
+
+        if (!response.ok) {
+            console.error("Could not save title to your account.");
+        }
+    } catch (error) {
+        console.error("Library sync failed:", error);
+    }
+}
+
+async function loadSavedLibrary() {
+    if (!IS_AUTHENTICATED) {
+        renderSavedLists();
+        return;
+    }
+
+    try {
+        let response = await fetch(SAVED_API_URL, {
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not load your account library.");
+        }
+
+        let data = await response.json();
+        const localItems = [];
+
+        ["movie", "tv"].forEach(type => {
+            ["wishlist", "watched"].forEach(list => {
+                const items = getSavedMovies(
+                    getListName(type, list)
+                );
+
+                items.forEach(item => {
+                    if (item.id) {
+                        localItems.push(
+                            convertToAPIItem(item, type, list)
+                        );
+                    }
+                });
+            });
+        });
+
+        if (localItems.length) {
+            response = await fetch(SAVED_API_URL, {
+                method: "POST",
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCookie("csrftoken")
+                },
+                body: JSON.stringify({items: localItems})
+            });
+
+            if (!response.ok) {
+                throw new Error("Could not sync your existing library.");
+            }
+        }
+
+        response = await fetch(SAVED_API_URL, {
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            throw new Error("Could not refresh your library.");
+        }
+
+        data = await response.json();
+
+        ["movie", "tv"].forEach(type => {
+            ["wishlist", "watched"].forEach(list => {
+                const saved = (data.items || [])
+                    .filter(item =>
+                        item.media_type === type &&
+                        item.list_type === list
+                    )
+                    .map(item => {
+                        const title = {
+                            id: item.tmdb_id,
+                            poster_path: item.poster_path,
+                            release_date: item.release_date,
+                            vote_average: item.vote_average
+                        };
+
+                        if (type === "movie") {
+                            title.title = item.title;
+                        } else {
+                            title.name = item.title;
+                        }
+
+                        return title;
+                    });
+
+                saveMovies(getListName(type, list), saved);
+            });
+        });
+
+        renderSavedLists();
+
+    } catch (error) {
+        console.error("FlickFind library error:", error);
+        renderSavedLists();
+    }
+}
+
+function addToWishlist(card) {
+    const movie = getCardData(card);
+
+    if (!movie) return;
+
+    const type = card.dataset.mediaType || "movie";
+    const key = getListName(type, "wishlist");
+    const items = getSavedMovies(key);
+
+    if (!items.some(item => String(item.id) === String(movie.id))) {
+        items.push(movie);
+        saveMovies(key, items);
+        sendSavedTitleToAccount(movie, type, "wishlist");
+    }
+
+    renderSavedLists();
+}
+
+function markAsWatched(card) {
+    const movie = getCardData(card);
+
+    if (!movie) return;
+
+    const type = card.dataset.mediaType || "movie";
+    const key = getListName(type, "watched");
+    const items = getSavedMovies(key);
+
+    if (!items.some(item => String(item.id) === String(movie.id))) {
+        items.push(movie);
+        saveMovies(key, items);
+        sendSavedTitleToAccount(movie, type, "watched");
+    }
+
+    renderSavedLists();
+}
+
+/* MOVIE CARDS */
+
+function createMovieCard(movie, type) {
+    const title = movie.title || movie.name || "Untitled";
+    const date = movie.release_date || movie.first_air_date || "";
+
+    const poster = movie.poster_path
+        ? IMAGE_BASE + "w500" + movie.poster_path
+        : "";
+
+    const card = document.createElement("article");
+
+    card.className = "movie-card";
+    card.dataset.movieId = movie.id;
+    card.dataset.mediaType = type;
+    card.dataset.movie = JSON.stringify(movie);
+
+    card.innerHTML = `
+        <div class="poster-wrap">
+            ${poster ? `<img loading="lazy" src="${escapeHTML(poster)}" alt="">` : ""}
+            <div class="rating-pill">★ ${Number(movie.vote_average || 0).toFixed(1)}</div>
+            <div class="poster-overlay">
+                <span class="view-details">VIEW DETAILS ↗</span>
+            </div>
+        </div>
+        <div class="movie-info">
+            <h3></h3>
+            <p>${escapeHTML(date.slice(0,4))}</p>
+        </div>
+        <div class="card-actions">
+            <button class="wishlist-action">+ Wishlist</button>
+            <button class="watched-action">✓ Watched</button>
+        </div>
+    `;
+
+    card.querySelector("h3").textContent = title;
+
+    const reason = movie.recommendation_reason || movie.reason;
+    if (reason) {
+        const note = document.createElement("p");
+        note.className = "ai-reason";
+        note.textContent = reason;
+        card.querySelector(".movie-info").appendChild(note);
+    }
+
+    if (movie.match_percentage) {
+        const pill = document.createElement("div");
+        pill.className = "match-pill";
+        pill.textContent = movie.match_percentage + "% match";
+        card.querySelector(".poster-wrap").appendChild(pill);
+    }
+
+    card.addEventListener("click", () => {
+        openDetails(movie.id, type);
+    });
+
+    card.querySelector(".wishlist-action").addEventListener(
+        "click", event => {
+            event.stopPropagation();
+            addToWishlist(card);
+        }
+    );
+
+    card.querySelector(".watched-action").addEventListener(
+        "click", event => {
+            event.stopPropagation();
+            markAsWatched(card);
+        }
+    );
+
+    return card;
+}
+
+function renderSavedLists() {
+    ["movie", "tv"].forEach(type => {
+        ["wishlist", "watched"].forEach(list => {
+            const targetId = type === "movie"
+                ? (list === "wishlist" ? "movieWishlist" : "movieWatched")
+                : (list === "wishlist" ? "tvWishlist" : "tvWatched");
+
+            const target = document.getElementById(targetId);
+
+            if (!target) {
+                console.error("Missing library element:", targetId);
+                return;
+            }
+
+            target.innerHTML = "";
+
+            const items = getSavedMovies(
+                getListName(type, list)
+            );
+
+            if (!items.length) {
+                target.innerHTML =
+                    '<p class="empty-state">Nothing saved here yet.</p>';
+            } else {
+                items.forEach(item => {
+                    target.appendChild(createMovieCard(item, type));
+                });
+            }
+        });
+    });
+}
+
+/* TASTE (sent with requests so picks are personal and skip what you've seen) */
+
+function getTasteParams(params) {
+    const likes = [];
+
+    ["movie", "tv"].forEach(type => {
+        getSavedMovies(getListName(type, "watched")).forEach(item => {
+            params.append("seen", type + ":" + item.id);
+            const name = item.title || item.name;
+            if (name) likes.push(name);
+        });
+
+        getSavedMovies(getListName(type, "wishlist")).forEach(item => {
+            const name = item.title || item.name;
+            if (name) likes.push(name);
+        });
+    });
+
+    likes.slice(0, 12).forEach(name => params.append("likes", name));
+    return params;
+}
+
+function useAskExample(button) {
+    document.getElementById("askInput").value = button.textContent;
+    askAgent();
+}
+
+async function askAgent() {
+    const input = document.getElementById("askInput");
+    const query = input.value.trim();
+    const message = document.getElementById("askMessage");
+    const summary = document.getElementById("askSummary");
+    const results = document.getElementById("askResults");
+    const button = document.getElementById("askButton");
+
+    if (!query) {
+        message.textContent = "Describe what you feel like watching first.";
+        return;
+    }
+
+    message.textContent = "Thinking about your request...";
+    summary.innerHTML = "";
+    results.innerHTML = "";
+    button.disabled = true;
+
+    const params = getTasteParams(new URLSearchParams({
+        q: query,
+        media: document.getElementById("askMedia").value
+    }));
+
+    try {
+        const response = await fetch(`/ask-ai/?${params}`);
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error || "Something went wrong. Please try again.");
+        }
+
+        message.textContent = data.ai_used
+            ? "Picked by FlickFind AI from real titles."
+            : "Showing top matches (AI is resting, so this used standard ranking).";
+
+        if (data.summary) {
+            summary.innerHTML = '<div class="ask-summary"></div>';
+            summary.firstChild.textContent = data.summary;
+        }
+
+        results.innerHTML = "";
+
+        if (!data.results.length) {
+            results.innerHTML = '<p class="empty-state">No titles found.</p>';
+        }
+
+        data.results.forEach(item => {
+            results.appendChild(createMovieCard(item, item.media_type || "movie"));
+        });
+
+    } catch (error) {
+        message.textContent = error.message;
+    } finally {
+        button.disabled = false;
+    }
+}
+
+function displayCards(items, targetId, type) {
+    const target = document.getElementById(targetId);
+
+    if (!target) return;
+
+    target.innerHTML = "";
+
+    if (!items || !items.length) {
+        target.innerHTML =
+            '<p class="empty-state">No titles found.</p>';
+        return;
+    }
+
+    items.forEach(item => {
+        target.appendChild(createMovieCard(item, type));
+    });
+}
+
+/* GLOBAL SEARCH */
+
+async function globalSearchNow() {
+    const query = document.getElementById("globalSearch").value.trim();
+    const type = document.getElementById("globalSearchType").value;
+    const message = document.getElementById("globalSearchMessage");
+    const target = document.getElementById("globalSearchResults");
+
+    if (!query) {
+        message.textContent =
+            "Type a movie or TV show name to search.";
+        target.innerHTML = "";
+        return;
+    }
+
+    message.textContent = "Searching FlickFind...";
+    target.innerHTML = "";
+
+    try {
+        let movies = [];
+        let shows = [];
+
+        if (type === "all" || type === "movie") {
+            const response = await fetch(
+                `/search-movies/?q=${encodeURIComponent(query)}`
+            );
+
+            const data = await response.json();
+            movies = data.movies || [];
+        }
+
+        if (type === "all" || type === "tv") {
+            const response = await fetch(
+                `/search-tv-shows/?q=${encodeURIComponent(query)}`
+            );
+
+            const data = await response.json();
+            shows = data.shows || [];
+        }
+
+        const results = [
+            ...movies.map(item => ({item, type:"movie"})),
+            ...shows.map(item => ({item, type:"tv"}))
+        ];
+
+        if (!results.length) {
+            message.textContent =
+                "No results found. Try another title.";
+            return;
+        }
+
+        message.textContent =
+            `${results.length} results found. Click any title to see details.`;
+
+        results.forEach(result => {
+            target.appendChild(
+                createMovieCard(result.item, result.type)
+            );
+        });
+
+    } catch (error) {
+        console.error("Search error:", error);
+        message.textContent = "Search failed. Please try again.";
+    }
+}
+
+/* AI RECOMMENDATIONS */
+
+function getPreferredGenres(type) {
+    const name = type === "movie" ? "movieGenres" : "tvGenres";
+
+    return Array.from(
+        document.querySelectorAll(`input[name="${name}"]:checked`)
+    ).map(input => input.value);
+}
+
+async function getRecommendations() {
+    const title = document.getElementById("favouriteMovie").value.trim();
+    const message = document.getElementById("recommendationMessage");
+    const button = document.getElementById("recommendButton");
+
+    if (!title) {
+        message.textContent = "Enter a movie you enjoy first.";
+        return;
+    }
+
+    message.textContent = "Finding movies for you...";
+    button.disabled = true;
+    button.textContent = "Finding...";
+
+    document.getElementById("recommendationResults").innerHTML = "";
+
+    const params = new URLSearchParams({title});
+
+    getPreferredGenres("movie").forEach(genre => {
+        params.append("genres", genre);
+    });
+
+    try {
+        const response = await fetch(
+            `/get-recommendations/?${params}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || "Could not recommend movies."
+            );
+        }
+
+        displayCards(
+            data.recommendations,
+            "recommendationResults",
+            "movie"
+        );
+
+        message.textContent =
+            `Inspired by ${data.favourite}. We checked ${data.candidates_checked} titles.`;
+
+    } catch (error) {
+        message.textContent = error.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "Discover ✦";
+    }
+}
+
+async function getTVRecommendations() {
+    const title = document.getElementById("favouriteTVShow").value.trim();
+    const message = document.getElementById("tvRecommendationMessage");
+    const button = document.getElementById("tvRecommendButton");
+
+    if (!title) {
+        message.textContent = "Enter a TV show you enjoy first.";
+        return;
+    }
+
+    message.textContent = "Finding shows for you...";
+    button.disabled = true;
+    button.textContent = "Finding...";
+
+    document.getElementById("tvRecommendationResults").innerHTML = "";
+
+    const params = new URLSearchParams({title});
+
+    getPreferredGenres("tv").forEach(genre => {
+        params.append("genres", genre);
+    });
+
+    try {
+        const response = await fetch(
+            `/get-tv-recommendations/?${params}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || "Could not recommend shows."
+            );
+        }
+
+        displayCards(
+            data.recommendations,
+            "tvRecommendationResults",
+            "tv"
+        );
+
+        message.textContent =
+            `Inspired by ${data.favourite}. We checked ${data.candidates_checked} titles.`;
+
+    } catch (error) {
+        message.textContent = error.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "Discover ✦";
+    }
+}
+
+/* LOAD MORE MOVIES */
+
+async function loadMoreMovies() {
+    const button = document.getElementById("loadMoreButton");
+
+    button.disabled = true;
+    button.textContent = "Loading...";
+
+    try {
+        const response = await fetch(
+            `/load-more-movies/?page=${currentPage + 1}`
+        );
+
+        const data = await response.json();
+
+        (data.movies || []).forEach(movie => {
+            document.getElementById("popularMovies").appendChild(
+                createMovieCard(movie, "movie")
+            );
+
+            if (!featuredMovies.some(
+                item => String(item.id) === String(movie.id)
+            )) {
+                featuredMovies.push(movie);
+            }
+        });
+
+        currentPage++;
+
+        button.style.display = data.has_more
+            ? "inline-block"
+            : "none";
+
+    } catch (error) {
+        console.error("Load more error:", error);
+        button.textContent = "Try again";
+    }
+
+    button.disabled = false;
+
+    if (button.style.display !== "none") {
+        button.textContent = "Load more movies";
+    }
+}
+
+/* DETAILS MODAL */
+
+function closeDetails() {
+    document.getElementById("detailsModal").classList.remove("open");
+
+    if (!document.getElementById("aiModal").classList.contains("open")) {
+        document.body.style.overflow = "";
+    }
+
+    document.getElementById("detailsContent").innerHTML = "";
+    currentDetail = null;
+}
+
+function detailAction(list) {
+    if (!currentDetail) return;
+
+    const key = getListName(currentDetailType, list);
+    const items = getSavedMovies(key);
+
+    if (!items.some(
+        item => String(item.id) === String(currentDetail.id)
+    )) {
+        items.push(currentDetail);
+        saveMovies(key, items);
+
+        sendSavedTitleToAccount(
+            currentDetail,
+            currentDetailType,
+            list
+        );
+    }
+
+    renderSavedLists();
+}
+
+/* STREAMING PROVIDERS */
+
+function renderProviders(providers) {
+    if (!providers || !Object.keys(providers).length) {
+        return '<p class="empty-state">No streaming availability is currently listed for this title.</p>';
+    }
+
+    const groups = [
+        ["flatrate", "Stream with subscription"],
+        ["rent", "Rent"],
+        ["buy", "Buy"]
+    ];
+
+    let html = "";
+
+    groups.forEach(([key, label]) => {
+        const items = providers[key] || [];
+
+        if (!items.length) return;
+
+        html += `
+            <div class="provider-group">
+                <h4>${label}</h4>
+                <div class="provider-list">
+        `;
+
+        items.forEach(provider => {
+            const logo = provider.logo_path
+                ? IMAGE_BASE + "w92" + provider.logo_path
+                : "";
+
+            html += `
+                <div class="provider">
+                    ${logo ? `<img src="${escapeHTML(logo)}" alt="">` : ""}
+                    <strong>${escapeHTML(provider.provider_name)}</strong>
+                </div>
+            `;
+        });
+
+        html += "</div></div>";
+    });
+
+    if (providers.link) {
+        html += `
+            <a class="provider-link"
+               href="${escapeHTML(providers.link)}"
+               target="_blank"
+               rel="noopener">
+               See availability on JustWatch ↗
+            </a>
+        `;
+    }
+
+    return html ||
+        '<p class="empty-state">No streaming availability currently listed.</p>';
+}
+
+/* OPEN MOVIE OR TV DETAILS */
+
+async function openDetails(id, type) {
+    currentDetailType = type;
+
+    const modal = document.getElementById("detailsModal");
+    const content = document.getElementById("detailsContent");
+
+    modal.classList.add("open");
+    document.body.style.overflow = "hidden";
+
+    content.innerHTML =
+        '<div class="loading">✦ Loading your title...</div>';
+
+    try {
+        const endpoint = type === "movie"
+            ? `/movie-details/${id}/`
+            : `/tv-details/${id}/`;
+
+        const response = await fetch(endpoint);
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || "Unable to load details."
+            );
+        }
+
+        currentDetail = data;
+
+        const title = data.title || data.name || "Untitled";
+        const date = data.release_date || data.first_air_date || "";
+        const year = date.slice(0, 4);
+        const rating = Number(data.vote_average || 0).toFixed(1);
+
+        const backdrop = data.backdrop_path
+            ? IMAGE_BASE + "w1280" + data.backdrop_path
+            : "";
+
+        const poster = data.poster_path
+            ? IMAGE_BASE + "w500" + data.poster_path
+            : "";
+
+        const genres = (data.genres || [])
+            .map(item => item.name)
+            .join(" · ");
+
+        const runtime = data.runtime
+            ? `${data.runtime} min`
+            : data.episode_run_time?.length
+                ? `${data.episode_run_time[0]} min per episode`
+                : "";
+
+        const cast = (data.credits?.cast || []).slice(0, 12);
+
+        const trailer = (data.videos?.results || []).find(video =>
+            video.site === "YouTube" &&
+            video.type === "Trailer" &&
+            video.official
+        ) || (data.videos?.results || []).find(video =>
+            video.site === "YouTube" &&
+            video.type === "Trailer"
+        );
+
+        const castHTML = cast.length
+            ? cast.map(person => {
+                const image = person.profile_path
+                    ? IMAGE_BASE + "w185" + person.profile_path
+                    : "";
+
+                return `
+                    <div class="cast-person">
+                        <img src="${escapeHTML(image)}" alt="">
+                        <strong>${escapeHTML(person.name)}</strong>
+                        <span>${escapeHTML(person.character || "")}</span>
+                    </div>
+                `;
+            }).join("")
+            : '<p class="empty-state">Cast information unavailable.</p>';
+
+        const trailerHTML = trailer
+            ? `
+                <iframe class="trailer-frame"
+                    src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(trailer.key)}"
+                    title="Movie trailer"
+                    allowfullscreen
+                    loading="lazy">
+                </iframe>
+            `
+            : '<p class="empty-state">No trailer currently available.</p>';
+
+        content.innerHTML = `
+            <div class="detail-backdrop"
+                 style="${backdrop ? `background-image:linear-gradient(0deg,#111119 0%,transparent 75%),url('${backdrop}')` : ""}">
+            </div>
+
+            <div class="detail-top">
+                ${poster ? `<img class="detail-poster" src="${escapeHTML(poster)}" alt="">` : ""}
+
+                <div class="detail-title-area">
+                    <div class="section-tag">
+                        ${type === "movie" ? "FEATURE FILM" : "SERIES"}
+                    </div>
+
+                    <h2>${escapeHTML(title)}</h2>
+
+                    <div class="detail-meta">
+                        <span>★ ${rating}/10</span>
+                        <span>${escapeHTML(year || "Year unknown")}</span>
+                        ${runtime ? `<span>${escapeHTML(runtime)}</span>` : ""}
+                        <span>${escapeHTML(data.status || "")}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-body">
+                <p class="section-tag">${escapeHTML(genres)}</p>
+
+                <p class="detail-description">
+                    ${escapeHTML(data.overview || "No description available.")}
+                </p>
+
+                <div class="detail-actions">
+                    <button class="watchlist-btn" id="detailWishlist">
+                        ♡ Add to Wishlist
+                    </button>
+
+                    <button class="watched-btn" id="detailWatched">
+                        ✓ Mark as Watched
+                    </button>
+                </div>
+
+                <div class="detail-section">
+                    <h3>Where to watch</h3>
+                    ${renderProviders(data.watch_providers)}
+                </div>
+
+                <div class="detail-section">
+                    <h3>Official trailer</h3>
+                    ${trailerHTML}
+                </div>
+
+                <div class="detail-section">
+                    <h3>Cast & performers</h3>
+                    <div class="cast-list">${castHTML}</div>
+                </div>
+            </div>
+        `;
+
+        document.getElementById("detailWishlist").addEventListener(
+            "click",
+            () => detailAction("wishlist")
+        );
+
+        document.getElementById("detailWatched").addEventListener(
+            "click",
+            () => detailAction("watched")
+        );
+
+    } catch (error) {
+        console.error("Details error:", error);
+
+        content.innerHTML =
+            `<div class="loading">${escapeHTML(error.message)}</div>`;
+    }
+}
+
+/* KEYBOARD SHORTCUTS AND STARTUP */
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        closeDetails();
+        closeAIPopup();
+    }
+});
+
+loadSavedLibrary();
+initialiseFeaturedMovies();
+
+</script>
+
+</body>
+</html>

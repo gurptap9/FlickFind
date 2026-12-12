@@ -1,0 +1,4 @@
+# OPTIONAL - only for running on your own computer (too heavy for free hosting).
+# After installing, add USE_LOCAL_EMBEDDINGS=1 to your .env file.
+-r requirements.txt
+sentence-transformers>=2.7

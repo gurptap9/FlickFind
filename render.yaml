@@ -1,0 +1,23 @@
+# Render "Blueprint": tells Render how to run FlickFind on the FREE plan.
+services:
+  - type: web
+    name: flickfind
+    runtime: python
+    plan: free
+    buildCommand: "bash build.sh"
+    startCommand: "gunicorn config.wsgi:application --workers 1 --threads 4 --timeout 60"
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DEBUG
+        value: "0"
+      - key: SECRET_KEY
+        generateValue: true
+      # You paste these three in the Render dashboard (they stay private):
+      - key: TMDB_API_TOKEN
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false

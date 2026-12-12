@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account | FlickFind</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 35px 20px;
+            background: #0b0b0e;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+        .container { max-width: 950px; margin: auto; }
+        .logo { color: #b18aff; font-weight: bold; }
+        .panel {
+            background: #17171e;
+            border: 1px solid #30303b;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 25px;
+        }
+        .title-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 15px;
+        }
+        .item {
+            background: #22222b;
+            border-radius: 10px;
+            padding: 14px;
+            overflow-wrap: anywhere;
+        }
+        .item img {
+            width: 100%;
+            border-radius: 7px;
+        }
+        a { color: #bd9bff; }
+        button {
+            padding: 10px 16px;
+            border: 0;
+            border-radius: 7px;
+            background: #a879ff;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .muted { color: #aaa; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="top">
+        <div>
+            <div class="logo">✦ FLICKFIND</div>
+            <h1>My Account</h1>
+            <p>Welcome, {{ request.user.first_name|default:request.user.username }}!</p>
+        </div>
+
+        <div>
+            <a href="{% url 'home' %}">Back to FlickFind</a>
+            <form method="POST" action="{% url 'logout' %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit">Log Out</button>
+            </form>
+        </div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <section class="panel">
+        <h2>My Wishlist</h2>
+
+        <div class="title-list">
+            {% for item in wishlist %}
+                <div class="item">
+                    {% if item.poster_path %}
+                        <img src="https://image.tmdb.org/t/p/w342{{ item.poster_path }}" alt="{{ item.title }}">
+                    {% endif %}
+                    <h3>{{ item.title }}</h3>
+                    <p class="muted">{{ item.media_type|title }}</p>
+                </div>
+            {% empty %}
+                <p class="muted">Your Wishlist is empty for now.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Watched</h2>
+
+        <div class="title-list">
+            {% for item in watched %}
+                <div class="item">
+                    {% if item.poster_path %}
+                        <img src="https://image.tmdb.org/t/p/w342{{ item.poster_path }}" alt="{{ item.title }}">
+                    {% endif %}
+                    <h3>{{ item.title }}</h3>
+                    <p class="muted">{{ item.media_type|title }}</p>
+                </div>
+            {% empty %}
+                <p class="muted">You haven't added anything you've watched yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+</body>
+</html>
